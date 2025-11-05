@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipes - Eatopia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: "Roboto", sans-serif;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    :root {
+      --bg-color: #f7f7f7;
+      --text-color: #222;
+      --card-bg: rgba(255, 255, 255, 0.75);
+      --shadow: rgba(0, 0, 0, 0.1);
+      --footer-bg: #f8f9fc;
+      --accent: #236e5f;
+    }
+
+    body.dark-mode {
+      --bg-color: #121212;
+      --text-color: #f5f5f5;
+      --card-bg: rgba(30, 30, 30, 0.75);
+      --shadow: rgba(255, 255, 255, 0.1);
+      --footer-bg: #1a1a1a;
+      --accent: #4dd0b8;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-bg);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px var(--shadow);
+      padding: 15px 50px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    header h1 {
+      margin: 0;
+      color: var(--text-color);
+      font-size: 1.8rem;
+    }
+
+    nav a {
+      margin: 0 15px;
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    nav a.active {
+      color: var(--accent);
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 3px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2rem;
+      color: var(--text-color);
+    }
+
+    /* Recipe Cards */
+    .card-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 15px;
+      box-shadow: 0 4px 12px var(--shadow);
+      overflow: hidden;
+      width: 320px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .card h3 {
+      margin: 15px 0 10px;
+      color: var(--text-color);
+    }
+
+    .card p {
+      color: var(--text-color);
+      padding: 0  20px;
+      font-size: 0.95rem;
+    }
+
+    .card button {
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      margin-bottom: 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .card button:hover {
+      opacity: 0.9;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      padding: 25px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 4px 12px var(--shadow);
+      color: var(--text-color);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .close {
+      float: right;
+      font-size: 20px;
+      color: red;
+      cursor: pointer;
+    }
+/* Improved Add Recipe Modal */
+#recipeModal .modal-content {
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-radius: 15px;
+  padding: 35px 30px;
+  width: 90%;
+  max-width: 600px;
+  box-shadow: 0 8px 20px var(--shadow);
+  backdrop-filter: blur(12px);
+  animation: fadeIn 0.4s ease;
+}
+
+#recipeModal h3 {
+  text-align: center;
+  font-size: 1.6rem;
+  color: var(--accent);
+  margin-bottom: 25px;
+}
+
+#recipeModal form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+#recipeModal input,
+#recipeModal select,
+#recipeModal textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  background-color: rgba(255, 255, 255, 0.7);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px var(--shadow);
+}
+
+body.dark-mode #recipeModal input,
+body.dark-mode #recipeModal select,
+body.dark-mode #recipeModal textarea {
+  background-color: rgba(40, 40, 40, 0.8);
+  border-color: #444;
+}
+
+#recipeModal input:focus,
+#recipeModal select:focus,
+#recipeModal textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+#recipeModal label {
+  font-weight: 600;
+  color: var(--text-color);
+  margin-top: 10px;
+}
+
+#recipeModal button[type="submit"] {
+  align-self: center;
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: bold;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+  box-shadow: 0 4px 10px var(--shadow);
+}
+
+#recipeModal button[type="submit"]:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.close {
+  float: right;
+  font-size: 24px;
+  color: red;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+    /* Footer */
+    footer {
+      background-color: var(--footer-bg);
+      padding: 10px 0;
+      text-align: center;
+      color: var(--text-color);
+      font-size: 0.9rem;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    footer a {
+      color: #0175ff;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+  <style> 
+  .search-filter-bar 
+  {
+     display: flex;
+      justify-content: 
+      center; align-items: 
+      center; gap: 15px; 
+      margin-bottom: 40px; 
+      flex-wrap: wrap; 
+      } #searchInput, 
+#filterCuisine, 
+#filterCategory {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  font-size: 1rem;
+  box-shadow: 0 2px 6px var(--shadow);
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+#searchInput:focus, 
+#filterCuisine:focus, 
+#filterCategory:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.add-recipe-btn {
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+  box-shadow: 0 3px 8px var(--shadow);
+  transition: all 0.3s ease;
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.add-recipe-btn:hover {
+  opacity: 0.85;
+}
+
+.search-filter-bar {
+  position: relative; /* ensures the button is positioned within */
+}
+.stars span {
+  font-size: 1.5rem;
+  color: rgb(31, 30, 30);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.stars .selected {
+  color: gold;
+}
+.rating-section {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 10px;
+  background-color: rgba(255,255,255,0.85);
+  text-align: center;
+  backdrop-filter: blur(10px);
+  transition: background-color 0.4s ease;
+}
+
+body.dark-mode .rating-section {
+  background-color: rgba(30,30,30,0.85);
+}
+
+.stars span {
+  font-size: 1.8rem;
+  color: #ccc;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.stars span:hover,
+.stars span.active {
+  color: gold;
+}
+
+#avgRating {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+      </style>
+      
+</head>
+<body>
+    <header>
+        <div style="display: flex; align-items: center; gap: 15px;">
+          <h1>Eatopia</h1>
+        </div>
+        <nav>
+          <a href="index.html">Home</a>
+          <a href="about.html">About Us</a>
+          <a href="recipe.html">Upload/view recipe</a>
+          <a href="contact.html">Contact Us</a>
+          <a id="profile-link" href="profile.html" style="display: none;">Profile</a>
+          <a id="logout-link" href="#" style="display: none;" onclick="logout()">Logout</a>
+          <a id="login-link" href="login.html">Login</a>
+          <a id="signup-link" class="signup" href="signup.html">Sign Up</a>
+        </nav>
+      </header>
+
+      <main>
+        <!-- Search + Cuisine + Category (placed side-by-side) -->
+        <div class="search-filter-bar">
+          <input type="text" id="searchInput" placeholder=" Search recipe names" onkeyup="filterRecipes()" />
+          <select id="filterCuisine" onchange="filterRecipes()">
+            <option value="all">All Cuisines</option>
+            <option value="Indian">Indian</option>
+            <option value="Italian">Italian</option>
+            <option value="Chinese">Chinese</option>
+          </select>
+          <select id="filterCategory" onchange="filterRecipes()">
+            <option value="all">All Categories</option>
+            <option value="Veg">Veg</option>
+            <option value="Non-Veg">Non-Veg</option>
+          </select>
+          <button 
+          onclick="openModal('recipeModal')" 
+          class="add-recipe-btn"
+        >
+          Add Recipe
+        </button>
+      
+        </div>
+      
+        <!-- Cards container (unchanged layout; cards updated with cuisine & category) -->
+        <div class="card-container">
+          <!-- Butter Chicken -->
+          <div class="card" data-cuisine="Indian" data-category="Non-Veg">
+            <img src="recipe 1.jpg" alt="Butter Chicken">
+            <h3>Butter Chicken</h3>
+            <p><strong>Key Ingredients:</strong> Chicken, Tomato, Butter</p>
+            <p><strong>Cuisine:</strong> Indian</p>
+            <p><strong>Category:</strong> Non-Veg</p>
+            <p>Rich and creamy North Indian curry simmered in a spiced tomato-butter sauce...</p>
+            <button class="read-more-btn" onclick="openModal('modal1')">Read More</button>
+            <div class="rating-section">
+              <h3>Rate this Recipe</h3>
+              <div class="stars" id="starRating">
+                <span data-value="1">&#9733;</span>
+                <span data-value="2">&#9733;</span>
+                <span data-value="3">&#9733;</span>
+                <span data-value="4">&#9733;</span>
+                <span data-value="5">&#9733;</span>
+              </div>
+              <p id="avgRating">Average Rating: --</p>
+            </div>
+            
+            
+            
+          </div>
+      
+          <!-- Spaghetti Carbonara -->
+          <div class="card" data-cuisine="Italian" data-category="Non-Veg">
+            <img src="recipe 2.jpg" alt="Spaghetti Carbonara">
+            <h3>Spaghetti Carbonara</h3>
+            <p><strong>Key Ingredients:</strong> Pasta, Eggs, Cheese</p>
+            <p><strong>Cuisine:</strong> Italian</p>
+            <p><strong>Category:</strong> Non-Veg</p>
+            <p>Classic Roman pasta dish made creamy with eggs, pecorino, pancetta, and pepper...</p>
+            <button class="read-more-btn" onclick="openModal('modal2')">Read More</button>
+            <div class="rating-section">
+              <h3>Rate this Recipe</h3>
+              <div class="stars" id="starRating">
+                <span data-value="1">&#9733;</span>
+                <span data-value="2">&#9733;</span>
+                <span data-value="3">&#9733;</span>
+                <span data-value="4">&#9733;</span>
+                <span data-value="5">&#9733;</span>
+              </div>
+              <p id="avgRating">Average Rating: --</p>
+            </div>
+            
+          </div>
+      
+          <!-- Schezwan Noodles -->
+          <div class="card" data-cuisine="Chinese" data-category="Veg">
+            <img src="recipe 3.jpg" alt="Schezwan Noodles">
+            <h3>Schezwan Noodles</h3>
+            <p><strong>Key Ingredients:</strong> Noodles, Garlic, Chili Paste</p>
+            <p><strong>Cuisine:</strong> Chinese</p>
+            <p><strong>Category:</strong> Veg</p>
+            <p>Fiery stir-fried noodles with bold Schezwan flavors and crunchy vegetables...</p>
+            <button class="read-more-btn" onclick="openModal('modal3')">Read More</button>
+            <div class="rating-section">
+              <h3>Rate this Recipe</h3>
+              <div class="stars" id="starRating">
+                <span data-value="1">&#9733;</span>
+                <span data-value="2">&#9733;</span>
+                <span data-value="3">&#9733;</span>
+                <span data-value="4">&#9733;</span>
+                <span data-value="5">&#9733;</span>
+              </div>
+              <p id="avgRating">Average Rating: --</p>
+            </div>
+            
+          </div>
+          <!-- Existing 3 hardcoded recipes above -->
+
+<div class="recipe-container" id="dynamic-recipes">
+    <!-- Dynamic recipes from MongoDB will appear here -->
+  </div>
+  
+        </div>
+      
+        <!-- ====== Modals (unchanged) ====== -->
+        <!-- Butter Chicken Modal -->
+        <div id="modal1" class="modal">
+          <div class="modal-content slide-up">
+            <span class="close-btn" onclick="closeModal('modal1')">&times;</span>
+            <h2>Butter Chicken</h2>
+            <p><strong>Prep Time:</strong> 15 mins | <strong>Cook Time:</strong> 30 mins | <strong>Servings:</strong> 4</p>
+            <h3>Ingredients</h3>
+            <ul>
+              <li>500g boneless chicken</li>
+              <li>2 tbsp butter</li>
+              <li>1 cup tomato puree</li>
+              <li>1/2 cup cream</li>
+              <li>1 tsp garam masala</li>
+              <li>Salt and chili powder to taste</li>
+            </ul>
+            <h3>Instructions</h3>
+            <ol>
+              <li>Marinate chicken with yogurt and spices for 30 mins.</li>
+              <li>Cook chicken until golden brown.</li>
+              <li>Sauté garlic and tomato puree in butter.</li>
+              <li>Add cream, garam masala, and chicken. Simmer 15 mins.</li>
+              <li>Serve hot with naan or rice.</li>
+            </ol>
+            <h3>Nutritional Info (per serving)</h3>
+            <p>Calories: 320 | Protein: 28g | Carbs: 12g | Fat: 18g</p>
+          </div>
+        </div>
+      
+        <!-- Spaghetti Carbonara Modal -->
+        <div id="modal2" class="modal">
+          <div class="modal-content slide-up">
+            <span class="close-btn" onclick="closeModal('modal2')">&times;</span>
+            <h2>Spaghetti Carbonara</h2>
+            <p><strong>Prep Time:</strong> 10 mins | <strong>Cook Time:</strong> 20 mins | <strong>Servings:</strong> 2</p>
+            <h3>Ingredients</h3>
+            <ul>
+              <li>200g spaghetti</li>
+              <li>2 eggs</li>
+              <li>50g pancetta</li>
+              <li>1/2 cup grated parmesan</li>
+              <li>Black pepper, salt</li>
+            </ul>
+            <h3>Instructions</h3>
+            <ol>
+              <li>Cook spaghetti al dente.</li>
+              <li>Fry pancetta until crisp.</li>
+              <li>Mix eggs and cheese in a bowl.</li>
+              <li>Toss hot pasta with pancetta and egg mixture.</li>
+              <li>Serve immediately with pepper.</li>
+            </ol>
+            <h3>Nutritional Info (per serving)</h3>
+            <p>Calories: 410 | Protein: 22g | Carbs: 46g | Fat: 16g</p>
+          </div>
+        </div>
+      
+        <!-- Schezwan Noodles Modal -->
+        <div id="modal3" class="modal">
+          <div class="modal-content slide-up">
+            <span class="close-btn" onclick="closeModal('modal3')">&times;</span>
+            <h2>Schezwan Noodles</h2>
+            <p><strong>Prep Time:</strong> 15 mins | <strong>Cook Time:</strong> 10 mins | <strong>Servings:</strong> 3</p>
+            <h3>Ingredients</h3>
+            <ul>
+              <li>200g noodles</li>
+              <li>2 tbsp Schezwan sauce</li>
+              <li>1 cup mixed veggies</li>
+              <li>2 cloves garlic, minced</li>
+              <li>1 tbsp soy sauce</li>
+              <li>Salt and chili flakes</li>
+            </ul>
+            <h3>Instructions</h3>
+            <ol>
+              <li>Boil noodles and keep aside.</li>
+              <li>Sauté garlic and vegetables in oil.</li>
+              <li>Add Schezwan sauce and soy sauce.</li>
+              <li>Toss noodles and stir-fry 2 mins.</li>
+              <li>Garnish with spring onions and serve.</li>
+            </ol>
+            <h3>Nutritional Info (per serving)</h3>
+            <p>Calories: 290 | Protein: 8g | Carbs: 50g | Fat: 9g</p>
+          </div>
+        </div>
+      
+       <!-- Add Recipe Modal -->
+<div id="recipeModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('recipeModal')">&times;</span>
+      <h3>Add Your Recipe</h3>
+      <form id="recipeForm" enctype="multipart/form-data">
+        <input type="text" name="title" placeholder="Recipe Title" required />
+        
+        <select name="cuisine" required>
+          <option value="" disabled selected>Select Cuisine</option>
+          <option value="Indian">Indian</option>
+          <option value="Italian">Italian</option>
+          <option value="Chinese">Chinese</option>
+        </select>
+  
+        <select name="category" required>
+          <option value="" disabled selected>Select Category</option>
+          <option value="Veg">Veg</option>
+          <option value="Non-Veg">Non-Veg</option>
+        </select>
+  
+        <input type="text" name="prep_time" placeholder="Preparation Time (e.g., 15 mins)" />
+        <input type="text" name="cook_time" placeholder="Cooking Time (e.g., 30 mins)" />
+        <input type="number" name="servings" placeholder="Servings (e.g., 2)" min="1" />
+        
+        <textarea name="key_ingredients" placeholder="Key Ingredients (comma separated)" rows="3"></textarea>
+        <textarea name="instructions" placeholder="Recipe Steps" rows="5"></textarea>
+        <textarea name="notes" placeholder="Additional Notes (optional)" rows="2"></textarea>
+        
+        <label style="font-weight: bold;">Upload Recipe Image:</label>
+        <input type="file" name="photo" accept="image/*" />
+  
+        <button type="submit">Post Recipe</button>
+      </form>
+    </div>
+  </div>
+  
+        </div>
+      </main>
+
+
+   
+
+  <footer>
+    <p>&copy; 2025 Eatopia. All rights reserved.</p>
+    <a href="#">Back to top</a>
+  </footer>
+
+  <script>
+    // Auto-dark mode sync
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark-mode");
+    }
+
+    // Modal functions
+    function openModal(id) {
+      document.getElementById(id).style.display = "flex";
+    }
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+    window.onclick = function (e) {
+      const modals = document.querySelectorAll(".modal");
+      modals.forEach((modal) => {
+        if (e.target === modal) modal.style.display = "none";
+      });
+    };
+
+    document.getElementById("recipeForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const formData = new FormData(form); // gather all fields including file
+
+  try {
+    const res = await fetch("http://127.0.0.1:5000/add_recipe", {
+      method: "POST",
+      body: formData // no headers needed
+    });
+
+    const result = await res.json();
+
+    if (res.ok) {
+      alert("✅ Recipe added successfully!");
+      form.reset();
+      closeModal("recipeModal");
+      fetchRecipes();
+    } else {
+      alert("❌ " + (result.error || "Something went wrong"));
+    }
+  } catch (err) {
+    alert("⚠️ Could not reach server");
+  }
+});
+
+
+  </script>
+ <script>
+    function filterRecipes() {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cuisine = document.getElementById("filterCuisine").value;
+      const category = document.getElementById("filterCategory").value;
+      const cards = document.querySelectorAll(".card");
+  
+      cards.forEach(card => {
+        const title = (card.querySelector("h3")?.textContent || "").toLowerCase();
+        const cardCuisine = (card.getAttribute("data-cuisine") || "").toLowerCase();
+        const cardCategory = (card.getAttribute("data-category") || "").toLowerCase();
+  
+        const matchesSearch = search === "" || title.includes(search);
+        const matchesCuisine = cuisine === "all" || cardCuisine === cuisine.toLowerCase();
+        const matchesCategory = category === "all" || cardCategory === category.toLowerCase();
+  
+        card.style.display = (matchesSearch && matchesCuisine && matchesCategory) ? "block" : "none";
+      });
+    }
+    </script>
+ <script>
+   async function fetchRecipes() {
+try {
+const res = await fetch("http://127.0.0.1:5000/get_recipes");
+const recipes = await res.json();
+const container = document.querySelector(".card-container");
+
+// Clear existing dynamic recipes & modals
+container.querySelectorAll(".dynamic-card").forEach(card => card.remove());
+document.querySelectorAll(".dynamic-modal").forEach(m => m.remove());
+
+recipes.forEach((r, i) => {
+  const modalId = `dynamicModal${i}`;
+  const card = document.createElement("div");
+  card.className = "card dynamic-card";
+  card.setAttribute("data-cuisine", r.cuisine || "");
+  card.setAttribute("data-category", r.category || "");
+  card.setAttribute("data-id", r._id);
+
+  // --- Card HTML ---
+  card.innerHTML = `
+    <img src="http://127.0.0.1:5000/uploads/${r.image || "default.jpg"}" alt="${r.title}">
+    <h3>${r.title}</h3>
+    <p><strong>Key Ingredients:</strong> ${r.key_ingredients || "Not specified"}</p>
+    <p><strong>Cuisine:</strong> ${r.cuisine}</p>
+    <p><strong>Category:</strong> ${r.category}</p>
+    <p>${(r.instructions || "").slice(0, 80)}...</p>
+    <button class="read-more-btn" onclick="openModal('${modalId}')">Read More</button>
+
+    <div class="rating-section">
+      <h3>Rate this Recipe</h3>
+      <div class="stars" data-recipe-id="${r._id}">
+        ${[1,2,3,4,5].map(n => `<span data-value="${n}">&#9733;</span>`).join("")}
+      </div>
+      <p class="avgRating">Average Rating: ${r.avg_rating || "--"} ★ (${r.num_ratings || 0})</p>
+    </div>
+  `;
+
+  container.appendChild(card);
+
+  // --- Modal for each recipe ---
+  const modal = document.createElement("div");
+  modal.className = "modal dynamic-modal";
+  modal.id = modalId;
+  modal.innerHTML = `
+    <div class="modal-content slide-up">
+      <span class="close-btn" onclick="closeModal('${modalId}')">&times;</span>
+      <h2>${r.title}</h2>
+      <p><strong>Cuisine:</strong> ${r.cuisine} | <strong>Category:</strong> ${r.category}</p>
+      <p><strong>Prep Time:</strong> ${r.prep_time || "Not specified"} | 
+         <strong>Cook Time:</strong> ${r.cook_time || "Not specified"} | 
+         <strong>Servings:</strong> ${r.servings || "Not specified"}</p>
+      <h3>Key Ingredients</h3>
+      <p>${r.key_ingredients}</p>
+      <h3>Instructions</h3>
+      <p>${r.instructions}</p>
+      ${r.notes ? `<h3>Notes</h3><p>${r.notes}</p>` : ""}
+    </div>
+  `;
+  document.body.appendChild(modal);
+});
+
+// ⭐ Handle star click rating logic
+document.querySelectorAll(".stars span").forEach(star => {
+  star.addEventListener("click", async () => {
+    const rating = parseInt(star.dataset.value);
+    const recipeId = star.closest(".stars").dataset.recipeId;
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Please log in to rate recipes!");
+      return;
+    }
+
+    const res = await fetch("http://127.0.0.1:5000/rating", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ recipeId, rating })
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      // Highlight stars
+      const allStars = star.parentNode.querySelectorAll("span");
+      allStars.forEach(s => s.classList.remove("active"));
+      for (let i = 0; i < rating; i++) allStars[i].classList.add("active");
+
+      // ✅ Fetch updated average rating from backend
+      const avgRes = await fetch(`http://127.0.0.1:5000/rating/${recipeId}`);
+      const avgData = await avgRes.json();
+
+      star.closest(".rating-section").querySelector(".avgRating").textContent =
+        `Average Rating: ${avgData.average.toFixed(1)} ★ (${avgData.count})`;
+    } else {
+      alert(data.error || "Error saving rating");
+    }
+  });
+});
+
+
+} catch (err) {
+console.error("Error loading recipes:", err);
+}
+}
+
+window.onload = fetchRecipes;
+</script>
+</body>
+</html>

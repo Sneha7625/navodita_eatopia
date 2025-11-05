@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - Eatopia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    body {
+      background-image: url("login.jpg");
+      background-size: cover;
+      background-position: center;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #f7faff;
+    }
+
+    .login-container {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      border-radius: 16px;
+      width: 350px;
+      padding: 40px 35px;
+      text-align: center;
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-container h2 {
+      color: #fff;
+      font-size: 1.8rem;
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+    }
+
+
+    .input-group {
+      position: relative;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 40px 12px 12px; /* right padding for eye icon */
+      border: none;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.85);
+      font-size: 1rem;
+      outline: none;
+      box-sizing: border-box;
+      transition: 0.3s ease;
+    }
+
+    input:focus { box-shadow: 0 0 0 2px #2b7a6d; }
+    input.valid { box-shadow: 0 0 0 2px #2b7a6d; }
+    input.invalid { box-shadow: 0 0 0 2px #ff4d4d; }
+
+    label {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      color: #666;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: 0.3s ease;
+    }
+
+    input:focus + label,
+    input:not(:placeholder-shown) + label {
+      top: -9px;
+      left: 10px;
+      font-size: 0.8rem;
+      color: #2b7a6d;
+      background: rgba(255,255,255,0.9);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    /* Eye icon inside input */
+    .eye-toggle {
+      position: absolute;
+      top: 50%;
+      right: -150px;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: #666;
+      padding: 0;
+      line-height: 1;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    
+    button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      background: linear-gradient(135deg, #2b7a6d, #1e4e46);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 5px;
+    }
+
+    button:hover {
+      transform: scale(1.03); 
+      box-shadow: 0 6px 18px rgba(43,122,109,0.3);
+    }
+
+    .error-message {
+      color: #ffdddd;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      height: 18px;
+    }
+
+    .signup-text {
+      margin-top: 18px;
+      color: #f1f1f1;
+      font-size: 0.95rem;
+    }
+
+    .signup-text a {
+      color: #bdf7e8;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .signup-text a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 400px) {
+      .login-container {
+        width: 85%;
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+    
+  <div class="login-container">
+    <h2>Welcome Back </h2>
+    <div class="input-group">
+      <input type="email" id="email" placeholder=" " required />
+      <label for="email">Email</label>
+    </div>
+    <div class="input-group">
+      <input type="password" id="password" placeholder=" " required />
+      <label for="password">Password</label>
+      <button type="button" class="eye-toggle" onclick="togglePassword('password', this)">◉</button>
+    </div>
+    <button onclick="login()">Login</button>
+    <p class="error-message" id="error-message"></p>
+    <p class="signup-text">Don't have an account? <a href="signup.html">Sign up</a></p>
+  </div>
+
+  <script>
+    function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const errorMessage = document.getElementById("error-message");
+      const button = document.querySelector("button");
+
+      errorMessage.textContent = "";
+
+      if (!email || !password) {
+        errorMessage.textContent = "Please fill in both fields.";
+        return;
+      }
+
+      button.disabled = true;
+      
+
+      fetch("http://localhost:5000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      })
+      .then(res => res.json())
+      .then(data => {
+        button.disabled = false;
+        button.textContent = "Login";
+        
+        if (data.token) {
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("userEmail", email);
+          localStorage.setItem("userName", data.name || email);
+          window.location.href = "index.html";
+        } else {
+          errorMessage.textContent = data.error || "Login failed. Please try again.";
+        }
+      })
+      .catch(err => {
+        button.disabled = false;
+        button.textContent = "Login";
+        errorMessage.textContent = "Error: " + err.message;
+      });
+    }
+    function togglePassword(id, btn) {
+  const input = document.getElementById(id);
+  if (input.type === "password") {
+    input.type = "text";
+    btn.textContent = "⊙"; // Open eye
+  } else {
+    input.type = "password";
+    btn.textContent = "◉"; // Closed eye
+  }
+}
+  </script>
+
+</body>
+</html>

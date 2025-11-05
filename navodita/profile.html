@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard - Eatopia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: "Roboto", sans-serif;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    :root {
+      --bg-color: #f7f7f7;
+      --text-color: #222;
+      --card-bg: rgba(255, 255, 255, 0.8);
+      --shadow: rgba(0, 0, 0, 0.15);
+      --footer-bg: #f8f9fc;
+      --accent: #236e5f;
+      --btn-bg: #3498db;
+      --btn-hover: #2980b9;
+    }
+
+    body.dark-mode {
+      --bg-color: #0d0d0d;
+      --text-color: #e8e8e8;
+      --card-bg: rgba(25, 25, 25, 0.85);
+      --shadow: rgba(255, 255, 255, 0.05);
+      --footer-bg: #111;
+      --accent: #4dd0b8;
+      --btn-bg: #4dd0b8;
+      --btn-hover: #37b09b;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-bg);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px var(--shadow);
+      padding: 15px 50px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    nav a {
+      margin: 0 15px;
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    nav a.active {
+      color: var(--accent);
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 3px;
+    }
+
+    /* Dark Mode Toggle */
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-label {
+      font-size: 0.9rem;
+      color: var(--text-color);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 45px;
+      height: 24px;
+      background: var(--text-color);
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: var(--bg-color);
+      border-radius: 50%;
+      transition: transform 0.3s, background 0.3s;
+    }
+
+    body.dark-mode .toggle-switch {
+      background: var(--accent);
+    }
+
+    body.dark-mode .toggle-switch::after {
+      transform: translateX(21px);
+      background: var(--text-color);
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 80px;
+    }
+
+    .profile-container {
+      background-color: var(--card-bg);
+      padding: 40px 50px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px var(--shadow);
+      text-align: left;
+      max-width: 700px;
+      width: 90%;
+      transition: background-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .profile-container h1 {
+      font-size: 2rem;
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .profile-container p {
+      font-size: 1.1rem;
+      margin: 10px 0;
+      line-height: 1.6;
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: var(--btn-bg);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    button:hover { background-color: var(--btn-hover); transform: scale(1.05); }
+    button:active { transform: scale(1); }
+
+    /* Footer */
+    footer {
+      background-color: var(--footer-bg);
+      padding: 10px 0;
+      text-align: center;
+      color: var(--text-color);
+      font-size: 0.9rem;
+      margin-top: 60px;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <h1>Eatopia</h1>
+    </div>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="recipe.html">Upload/View Recipe</a>
+      <a href="contact.html">Contact Us</a>
+      <a id="profile-link" href="profile.html" style="display: none;">Profile</a>
+      <a id="logout-link" href="#" style="display: none;" onclick="logout()">Logout</a>
+      <a id="login-link" href="login.html">Login</a>
+      <a id="signup-link" href="signup.html">Sign Up</a>
+    </nav>
+
+    <div class="toggle-container">
+      <span class="toggle-label">Dark Mode</span>
+      <div class="toggle-switch" id="theme-toggle"></div>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <div class="profile-container">
+      <h1 id="welcome-message">Loading...</h1>
+      <p id="email-display"></p>
+      <p id="phone-display"></p>
+      <div id="extra-fields"></div>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Eatopia. All rights reserved.</p>
+    <a href="#">Back to top</a>
+  </footer>
+
+  <script>
+    // Fetch user profile
+    document.addEventListener("DOMContentLoaded", async () => {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    document.getElementById("welcome-message").textContent = "Not logged in";
+    return;
+  }
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/profile", {
+      method: "GET",
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const data = await response.json();
+
+    if (response.ok) {
+      document.getElementById("welcome-message").textContent = `Welcome, ${data.name}!`;
+
+      let profileHTML = `
+        <p><strong>Email:</strong> ${data.email || "Not available"}</p>
+        <p><strong>Phone:</strong> ${data.phone || "Not available"}</p>
+        <p><strong>Address:</strong> ${data.address || "Not provided"}</p>
+      `;
+
+      document.getElementById("extra-fields").innerHTML = profileHTML;
+
+    } else {
+      document.getElementById("welcome-message").textContent = "Session expired.";
+    }
+  } catch (err) {
+    console.error("Error:", err);
+    document.getElementById("welcome-message").textContent = "Unable to fetch profile data.";
+  }
+});
+
+    // Logout
+    function logout() {
+      if (confirm("Are you sure you want to log out?")) {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
+    }
+
+    // Dark Mode Toggle
+    const toggle = document.getElementById("theme-toggle");
+    const currentTheme = localStorage.getItem("theme");
+    if (currentTheme === "dark") document.body.classList.add("dark-mode");
+
+    toggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const newTheme = document.body.classList.contains("dark-mode") ? "dark" : "light";
+      localStorage.setItem("theme", newTheme);
+    });
+
+    // Auth links
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      document.getElementById("profile-link").style.display = token ? "inline-block" : "none";
+      document.getElementById("logout-link").style.display = token ? "inline-block" : "none";
+      document.getElementById("login-link").style.display = token ? "none" : "inline-block";
+      document.getElementById("signup-link").style.display = token ? "none" : "inline-block";
+    });
+  </script>
+</body>
+</html>

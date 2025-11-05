@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up - Eatopia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    body {
+      background-image: url("signup.jpg");
+      background-size: cover;
+      background-position: center;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #f7faff;
+    }
+
+    .signup-container {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      border-radius: 16px;
+      width: 380px;
+      padding: 1px 35px;
+      text-align: center;
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .signup-container h2 {
+      color: #fff;
+      font-size: 1.8rem;
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 40px 12px 12px; /* right padding for eye icon */
+      border: none;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.85);
+      font-size: 1rem;
+      outline: none;
+      box-sizing: border-box;
+      transition: 0.3s ease;
+    }
+
+    input:focus { box-shadow: 0 0 0 2px #2b7a6d; }
+    input.valid { box-shadow: 0 0 0 2px #2b7a6d; }
+    input.invalid { box-shadow: 0 0 0 2px #ff4d4d; }
+
+    label {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      color: #666;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: 0.3s ease;
+    }
+
+    input:focus + label,
+    input:not(:placeholder-shown) + label {
+      top: -9px;
+      left: 10px;
+      font-size: 0.8rem;
+      color: #2b7a6d;
+      background: rgba(255,255,255,0.9);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    /* Eye icon inside input */
+    .eye-toggle {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: #666;
+      padding: 0;
+      line-height: 1;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eye-toggle:hover { color: #2b7a6d; }
+
+    button[type="submit"] {
+      
+      padding: 12px;
+      background: linear-gradient(135deg, #2b7a6d, #1e4e46);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 5px;
+    }
+
+    /*button:disabled { background: gray; cursor: not-allowed; opacity: 0.7; }*/
+    button:hover:not(:disabled) { transform: scale(1.03); }
+
+    .error-message {
+      color: #ffdddd;
+      font-size: 0.9rem;
+      margin-top: 5px;
+      height: 16px;
+      text-align: left;
+    }
+
+    .login-text {
+      margin-top: 18px;
+      color: #f1f1f1;
+      font-size: 0.95rem;
+    }
+
+    .login-text a {
+      color: #bdf7e8;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .login-text a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 400px) {
+      .signup-container { width: 85%; padding: 30px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="signup-container">
+  <h2>Create Account </h2>
+  <form id="signup-form" onsubmit="handleSignup(event)">
+    <div class="input-group">
+      <input type="text" id="name" placeholder=" " required/>
+      <label for="name">Full Name</label>
+    </div>
+
+    <div class="input-group">
+      <input type="email" id="email" placeholder=" " required/>
+      <label for="email">Email (Of the form ...@gmail.com)</label>
+      <p class="error-message" id="email-error"></p>
+    </div>
+
+    <div class="input-group">
+      <input type="password" id="password" placeholder=" " required/>
+      <label for="password">Password</label>
+      <button type="button" class="eye-toggle" onclick="togglePassword('password', this)">◉</button>
+      <p class="error-message" id="password-error"></p>
+    </div>
+
+    <div class="input-group">
+      <input type="password" id="confirm-password" placeholder=" " required/>
+      <label for="confirm-password">Confirm Password</label>
+      <button type="button" class="eye-toggle" onclick="togglePassword('confirm-password', this)">◉</button>
+      <p class="error-message" id="confirm-error"></p>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="address" placeholder=" " required/>
+      <label for="address">Address</label>
+    </div>
+
+    <div class="input-group">
+      <input type="tel" id="phone" placeholder=" " pattern="[0-9]{10}" required/>
+      <label for="phone">Phone Number</label>
+    </div>
+
+    <button id="signup-btn" type="submit" disabled>Sign Up</button>
+    <p class="login-text">Already have an account? <a href="login.html">Login</a></p>
+  </form>
+</div>
+
+<script>
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirm-password");
+const signupBtn = document.getElementById("signup-btn");
+
+const emailError = document.getElementById("email-error");
+const passwordError = document.getElementById("password-error");
+const confirmError = document.getElementById("confirm-error");
+
+function validateInputs() {
+  const emailValid = email.value.endsWith("@gmail.com");
+  const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,15}$/;
+  const passValid = passRegex.test(password.value);
+  const confirmValid = password.value === confirmPassword.value && confirmPassword.value !== "";
+
+  email.className = emailValid ? "valid" : "invalid";
+  password.className = passValid ? "valid" : "invalid";
+  confirmPassword.className = confirmValid ? "valid" : "invalid";
+
+  emailError.textContent = emailValid ? "" : "Only Gmail addresses allowed.";
+  passwordError.textContent = passValid ? "" : "8-15 chars, 1 upper Character, 1 lower Character, 1 digit, 1 special Character.";
+  confirmError.textContent = confirmValid ? "" : "Passwords do not match.";
+
+  signupBtn.disabled = !(emailValid && passValid && confirmValid);
+}
+
+email.addEventListener("input", validateInputs);
+password.addEventListener("input", validateInputs);
+confirmPassword.addEventListener("input", validateInputs);
+
+function handleSignup(event) {
+  event.preventDefault();
+  const name = document.getElementById("name").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+
+  if (signupBtn.disabled) return;
+
+  fetch("http://127.0.0.1:5000/signup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email: email.value, password: password.value, address, phone })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.message) {
+      alert("Signup successful! Redirecting to login...");
+      window.location.href = "login.html";
+    } else {
+      alert("Signup failed: " + (data.error || "Unknown error"));
+    }
+  })
+  .catch(err => alert("Error: " + err.message));
+}
+
+function togglePassword(id, btn) {
+  const input = document.getElementById(id);
+  if (input.type === "password") {
+    input.type = "text";
+    btn.textContent = "⊙"; // Open eye
+  } else {
+    input.type = "password";
+    btn.textContent = "◉"; // Closed eye
+  }
+}
+</script>
+
+</body>
+</html>

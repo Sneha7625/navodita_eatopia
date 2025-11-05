@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - Eatopia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="logo.png" type="image/png">
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    /* Light Mode Defaults */
+    :root {
+      --bg-color: #f8f9fc;
+      --text-color: #333;
+      --header-bg: #f8f9fc;
+      --footer-bg: #f8f9fc;
+      --form-bg: #fff;
+      --form-border: #ddd;
+      --left-overlay: rgba(0, 0, 0, 0.4);
+    }
+
+    /* Dark Mode Variables */
+    body.dark-mode {
+      --bg-color: #121212;
+      --text-color: #f5f5f5;
+      --header-bg: rgba(30, 30, 30, 0.95);
+      --footer-bg: #1a1a1a;
+      --form-bg: #1e1e1e;
+      --form-border: #444;
+      --left-overlay: rgba(0, 0, 0, 0.6);
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Header Styling */
+    header {
+      background-color: var(--header-bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 50px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      transition: background-color 0.4s ease;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    nav a {
+      margin: 0 15px;
+      font-size: 1rem;
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 600;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #236e5f;
+    }
+
+    nav a.active {
+      color: #236e5f;
+      font-weight: bold;
+    }
+
+    nav a.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 3px;
+      background-color: #236e5f;
+      border-radius: 50px;
+    }
+
+    /* Main Section Styling */
+    .container {
+      display: flex;
+      min-height: 100vh;
+      transition: background-color 0.4s ease;
+    }
+
+    .left-section {
+      flex: 1;
+      background: linear-gradient(var(--left-overlay), var(--left-overlay)),
+                  url("contact.jpg") center/cover no-repeat;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 50px;
+      box-sizing: border-box;
+      transition: background 0.4s ease;
+    }
+
+    .left-section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    .left-section p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .social-links {
+      margin-top: 30px;
+      display: flex;
+      gap: 20px;
+    }
+
+    .social-links a img {
+      width: 40px;
+      height: 40px;
+      transition: transform 0.3s ease;
+    }
+
+    .social-links a img:hover {
+      transform: scale(1.15);
+    }
+
+    .address {
+      margin-top: 40px;
+      font-size: 1rem;
+      color: #eaeaea;
+    }
+
+    /* Right Section */
+    .right-section {
+      flex: 1;
+      background-color: var(--bg-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 50px;
+    }
+
+    .contact-form {
+      width: 100%;
+      max-width: 500px;
+      background-color: var(--form-bg);
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      transition: background-color 0.4s ease, transform 0.3s ease;
+      border: 1px solid var(--form-border);
+    }
+
+    .contact-form:hover {
+      transform: translateY(-5px);
+    }
+
+    .contact-form h3 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #236e5f;
+      text-align: center;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 90%;
+      padding: 15px;
+      margin: 10px 0;
+      border: 1px solid var(--form-border);
+      border-radius: 4px;
+      font-size: 1rem;
+      color: var(--text-color);
+      background-color: var(--form-bg);
+      transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      outline: none;
+      border-color: #236e5f;
+      box-shadow: 0 0 5px rgba(35, 110, 95, 0.2);
+    }
+
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder {
+      color: #aaa;
+    }
+
+    .button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .contact-form input[type="submit"] {
+      background: #236e5f;
+      color: white;
+      border: none;
+      cursor: pointer;
+      padding: 15px 40px;
+      border-radius: 30px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: 0.3s ease;
+    }
+
+    .contact-form input[type="submit"]:hover {
+      background: #1b594d;
+      transform: scale(1.05);
+    }
+
+    /* Footer Styling */
+    footer {
+      background-color: var(--footer-bg);
+      padding: 10px 0;
+      text-align: center;
+      color: var(--text-color);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--form-border);
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    footer a {
+      color: #236e5f;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .left-section,
+      .right-section {
+        width: 100%;
+        padding: 30px 20px;
+        text-align: center;
+      }
+      .social-links {
+        justify-content: center;
+      }
+      header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px;
+      }
+      nav a {
+        margin: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <h1>Eatopia</h1>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="recipe.html">Upload/view recipe</a>
+      <a href="contact.html">Contact Us</a>
+      <a id="profile-link" href="profile.html" style="display: none;">Profile</a>
+      <a id="logout-link" href="#" style="display: none;" onclick="logout()">Logout</a>
+      <a id="login-link" href="login.html">Login</a>
+      <a id="signup-link" class="signup" href="signup.html">Sign Up</a>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Left Section -->
+    <div class="left-section">
+      <h2>Get in Touch With Us</h2>
+      <p>
+        Have any questions? Want to submit feedback or work with us? We’re here to help! <br>
+        Send your ideas or concerns using the form, and we’ll get back to you soon.
+      </p>
+
+      <div class="social-links">
+        <a href="https://www.instagram.com" target="_blank" title="Instagram" aria-label="Instagram">
+          <img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram">
+        </a>
+        <a href="https://www.facebook.com" target="_blank" title="Facebook" aria-label="Facebook">
+          <img src="https://img.icons8.com/color/48/facebook-new.png" alt="Facebook">
+        </a>
+        <a href="https://twitter.com" target="_blank" title="Twitter" aria-label="Twitter">
+          <img src="https://img.icons8.com/color/48/twitter.png" alt="Twitter">
+        </a>
+      </div>
+
+      <div class="address">
+        <p><strong>Address:</strong></p>
+        <p>Eatopia,<br>Heritage Institute of Technology,<br>Anandapur, Mundapara,<br>Kolkata</p>
+      </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="right-section">
+      <div class="contact-form">
+        <h3>Contact Us</h3>
+        <form id="contactForm" method="POST">
+          <input type="text" name="name" placeholder="Your Name" required>
+          <input type="email" name="email" placeholder="Your Email" required>
+          <textarea name="message" placeholder="Your Message" rows="6" required></textarea>
+          <div class="button"><input type="submit" value="Send Message"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Eatopia. All rights reserved.</p>
+    <p>For queries: <a href="mailto:welcome.to.eatopia@gmail.com">welcome.to.eatopia@gmail.com</a></p>
+  </footer>
+
+  <script>
+    // Restore dark mode preference
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+
+    // Token-based login check
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      const currentPage = window.location.pathname.split("/").pop();
+      const navLinks = document.querySelectorAll("nav a");
+
+      navLinks.forEach(link => {
+        if (link.getAttribute("href") === currentPage) {
+          link.classList.add("active");
+        }
+      });
+
+      document.getElementById("profile-link").style.display = token ? "inline-block" : "none";
+      document.getElementById("logout-link").style.display = token ? "inline-block" : "none";
+      document.getElementById("login-link").style.display = token ? "none" : "inline-block";
+      document.getElementById("signup-link").style.display = token ? "none" : "inline-block";
+    });
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    // Contact form submission
+    const form = document.getElementById("contactForm");
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const formData = new FormData(form);
+
+      fetch("http://localhost:5000/send-message", {
+        method: "POST",
+        body: formData
+      })
+        .then(response => {
+          if (!response.ok) throw new Error("Network response was not ok");
+          return response.text();
+        })
+        .then(data => {
+          alert("Message sent successfully!");
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          alert("Failed to send message. Server may be down.");
+        });
+    });
+  </script>
+</body>
+</html>

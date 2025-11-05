@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - Eatopia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    /* Light Mode Defaults */
+    :root {
+      --bg-color: #f7f7f7;
+      --text-color: #222;
+      --card-color: #fff;
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --footer-bg: #f8f9fc;
+    }
+
+    /* Dark Mode Variables */
+    body.dark-mode {
+      --bg-color: #121212;
+      --text-color: #f5f5f5;
+      --card-color: #1e1e1e;
+      --header-bg: rgba(30, 30, 30, 0.95);
+      --footer-bg: #1a1a1a;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--header-bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 50px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+      transition: background-color 0.4s ease;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    nav a {
+      margin: 0 15px;
+      font-size: 1rem;
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #236e5f;
+    }
+
+    nav a.active {
+      position: relative;
+      color: #236e5f;
+      font-weight: bold;
+    }
+
+    nav a.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      width: 50%;
+      height: 5px;
+      background-color: #236e5f;
+      border-radius: 0 0 10px 10px;
+    }
+
+    /* Main Section */
+    main {
+      padding: 100px 0;
+      text-align: center;
+      color: var(--text-color);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    main::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("about.png");
+  background-size: cover;
+  background-repeat: repeat-x;
+  background-position: center;
+  z-index: -1;
+  
+  transition: opacity 0.4s ease, background-color 0.4s ease;
+}
+
+/* Add this new overlay tint for dark mode */
+body.dark-mode main::before {
+  background-color: rgba(0, 0, 0, 0.6);
+  background-blend-mode: darken;
+  opacity: 0.5;
+}
+
+
+    h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    p.about {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 0 auto 40px auto;
+      padding: 0 20px;
+      color: var(--text-color);
+    }
+
+    .main {
+      background-color: var(--card-color);
+      border-radius: 16px;
+      padding: 1px 1px;
+      max-width: 1000px;
+      margin: auto;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--footer-bg);
+      padding: 10px 0;
+      text-align: center;
+      color: var(--text-color);
+      font-size: 0.9rem;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    footer a {
+      color: #0175ff;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <h1>Eatopia</h1>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="recipe.html">Upload/view recipe</a>
+      <a href="contact.html">Contact Us</a>
+      <a id="profile-link" href="profile.html" style="display: none;">Profile</a>
+      <a id="logout-link" href="#" style="display: none;" onclick="logout()">Logout</a>
+      <a id="login-link" href="login.html">Login</a>
+      <a id="signup-link" class="signup" href="signup.html">Sign Up</a>
+    </nav>
+  </header>
+
+  <!-- Main Content --> 
+  <main>
+     <div class="main ">
+         <h2>About Us</h2> 
+         <div class="about">
+             <p class="about">
+                 Welcome to <b>Eatopia</b> – your trusted digital space for discovering, sharing, and celebrating the joy of cooking.
+                  At Eatopia, we understand that food is more than just ingredients—it’s memories, stories, and connections that bring people 
+                  together. Whether you’re a home cook, a budding chef, or a curious foodie, our platform makes it simple and inspiring to explore 
+                  recipes from around the world. 
+                </p> 
+                <h2>What we do?</h2> 
+                <p class="about"> 
+                    <b>Eatopia</b> is a recipe-sharing platform that connects food lovers everywhere. 
+                    Our mission is to provide a welcoming, creative, and easy-to-use space where anyone can share their culinary creations, 
+                    discover new dishes, and gain inspiration for cooking at home. From traditional family recipes to modern fusion creations, 
+                    we aim to celebrate the diversity of flavors and the stories behind every dish. 
+                </p> 
+                <h2>How our website works?</h2>
+                 <p class="about">
+                     1. <b>Explore Recipes:
+
+                </b> Browse thousands of user-submitted recipes by cuisine, ingredient, occasion, or popularity.
+                 Each recipe comes with clear instructions, photos, and tips for the perfect outcome. 
+                <br><br>
+                2. <b>Share Your Creations:</b> Upload your own recipes along with photos, stories, and cooking tips to inspire others in the community.
+                 <br><br>
+                3. <b>Save Favorites:</b> Keep track of the recipes you love most in your personal recipe collection for easy access anytime. 
+                <br><br>
+                4. <b>Rate and Review:</b> Give feedback, rate dishes, and read others’ experiences to help everyone cook with confidence. 
+                <br><br>
+                5. <b>Join the Community:</b> Connect with fellow food enthusiasts, exchange ideas, and participate 
+                in cooking challenges and seasonal events. 
+            </p> 
+                <h2>Our Vision</h2>
+                 <p class="about">
+                    
+                    At <b>Eatopia</b>, we envision a world where cooking and sharing food is accessible, joyful, and community-driven. 
+                     Whether you’re perfecting a family recipe or experimenting with a new dish, our goal is to make every kitchen
+                      feel inspired and connected. 
+                     Join us today, share your culinary stories, and be part of a vibrant, global food community. 
+                    </p> 
+                    </div> 
+                     </main>
+
+  <footer>
+    <p>&copy; 2025 Eatopia. All rights reserved.</p>
+    <a href="#">Back to top</a>
+  </footer>
+
+  <script>
+    // Restore dark mode preference
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+
+    // Token-based login check
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      const currentPage = window.location.pathname.split("/").pop();
+      const navLinks = document.querySelectorAll("nav a");
+
+      navLinks.forEach(link => {
+        if (link.getAttribute("href") === currentPage) {
+          link.classList.add("active");
+        }
+      });
+
+      document.getElementById("profile-link").style.display = token ? "inline-block" : "none";
+      document.getElementById("logout-link").style.display = token ? "inline-block" : "none";
+      document.getElementById("login-link").style.display = token ? "none" : "inline-block";
+      document.getElementById("signup-link").style.display = token ? "none" : "inline-block";
+    });
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>
