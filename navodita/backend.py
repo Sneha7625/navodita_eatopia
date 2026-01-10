@@ -52,9 +52,9 @@ from datetime import timezone
 # Gemini API Configuration
 # Gemini API Configuration
 genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
-gemini_model = genai.GenerativeModel('models/gemini-1.5-flash-002')
 
-
+# Use valid model name
+model = genai.GenerativeModel("gemini-2.5-flash")
 app = Flask(__name__)
 CORS(app)
 
@@ -361,17 +361,188 @@ def add_rating():
         return jsonify({"error": str(e)}), 500
 
 
-@app.route('/rating/<recipe_id>', methods=['GET'])
-def get_rating(recipe_id):
+
+@app.route("/generate_recipe", methods=["POST"])
+def generate_recipe():
     try:
-        ratings = list(db.ratings.find({"recipeId": recipe_id}))
-        if not ratings:
-            return jsonify({"average": 0, "count": 0})
-        avg = round(sum(r["rating"] for r in ratings) / len(ratings), 1)
-        return jsonify({"average": avg, "count": len(ratings)})
+        data = request.get_json()
+
+        # Extract all 11 fields sent from the frontend
+        ingredients = data.get("ingredients", "")
+        dish_type = data.get("dish_type", "")
+        cuisine = data.get("cuisine", "")
+        diet = data.get("diet", "")
+        servings = data.get("servings", "")
+        time = data.get("time", "")
+        spice = data.get("spice", "")
+        method = data.get("method", "")
+        allergies = data.get("allergies", "")
+        nutrition = data.get("nutrition", "")
+        instructions = data.get("instructions", "")
+
+        # Safety check for essential fields
+        if not ingredients or not dish_type or not diet or not servings:
+            return jsonify({"error": "Missing required fields"}), 400
+
+        # Prompt for Gemini
+        prompt = f"""
+       You are a professional chef. Create a high-quality, well-structured recipe based strictly on the details provided below.
+
+Ingredients available: {ingredients}
+Type of dish: {dish_type}
+Preferred cuisine: {cuisine}
+Dietary preference: {diet}
+Serving size: {servings}
+Maximum cooking time: {time} minutes
+Spice level: {spice}
+Preferred cooking method: {method}
+Allergies or items to avoid: {allergies}
+Include nutrition information: {nutrition}
+Special instructions: {instructions}
+
+Important:
+- Do NOT use asterisks (*), hashtags (#), markdown headings, tables, or bullet symbols.
+- Write everything in clean plain text.
+- Use clear section titles followed by neatly formatted content.
+
+Use this structure:
+
+Recipe Name:
+[Write a creative and appropriate recipe name]
+
+Description:
+[A short description of the dish, flavor profile, and suitability]
+
+Ingredients:
+[List ingredients clearly, one per line]
+
+Instructions:
+[Write step-by-step cooking instructions in numbered steps]
+
+Time & Servings:
+[State total time, cooking time, and servings]
+
+Optional Tips:
+[Give helpful improvements, substitutions, or serving ideas]
+
+Nutrition Information:
+[Include ONLY if the user requested it; otherwise leave this section out]
+        """
+
+        # Generate recipe via Gemini
+        response =model.generate_content(prompt)
+
+        generated_recipe = response.text if hasattr(response, "text") else "No recipe generated."
+
+        return jsonify({"recipe": generated_recipe}), 200
+
     except Exception as e:
+        print("Error generating recipe:", e)
         return jsonify({"error": str(e)}), 500
 
+@app.route("/analyze_nutrition", methods=["POST"])
+def analyze_nutrition():
+    try:
+        data = request.get_json()
+
+        dish = data.get("dish_name", "")
+        ingredients = data.get("ingredients", "")
+        serving_size = data.get("serving_desc", "")
+        servings = data.get("servings", "")
+        method = data.get("cooking_method", "")
+        diet = data.get("diet_type", "")
+        goal = data.get("fitness_goal", "")
+        include_nutrition = data.get("include_nutrition", "No")
+
+        if not dish or not ingredients or not serving_size:
+            return jsonify({"error": "Missing required fields"}), 400
+
+        prompt = f"""
+You are a certified nutritionist. Analyze the nutrition content of the dish below.
+
+Dish name: {dish}
+Ingredients: {ingredients}
+Serving size description: {serving_size}
+Number of servings: {servings}
+Cooking method: {method}
+Diet type: {diet}
+Fitness goal: {goal}
+Return nutrition info: {include_nutrition}
+
+Important:
+Write everything in clean plain text.
+Do not use bullet points, symbols, markdown, asterisks, or tables.
+
+Use this structure:
+Nutrition Breakdown:
+Goal Suitability:
+Additional Notes:
+"""
+
+        response = model.generate_content(prompt)
+        text = response.text if hasattr(response, "text") else "No analysis generated."
+
+        return jsonify({"analysis": text}), 200
+
+    except Exception as e:
+        print("Error:", e)
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/generate_meal_plan", methods=["POST"])
+def generate_meal_plan():
+    try:
+        data = request.get_json()
+
+        diet = data.get("diet_type", "")
+        age = data.get("age", "")
+        gender = data.get("gender", "")
+        goal = data.get("fitness_goal", "")
+        activity = data.get("activity_level", "")
+        meals = data.get("meals_per_day", "3")
+        cuisine = data.get("cuisine", "")
+        allergies = data.get("allergies", "")
+        supplements = data.get("include_supplements", "No")
+
+        if not age or not diet or not goal:
+            return jsonify({"error": "Missing required fields"}), 400
+
+        prompt = f"""
+You are a professional meal planner. Create a full-day meal plan.
+
+Age: {age}
+Gender: {gender}
+Diet type: {diet}
+Cuisine preference: {cuisine}
+Fitness goal: {goal}
+Activity level: {activity}
+Meals per day: {meals}
+Allergies: {allergies}
+Include supplements: {supplements}
+
+Important:
+Write in clean plain text.
+Do not use bullets, asterisks, markdown, or tables.
+
+Use this format:
+Daily Meal Plan:
+Calorie and Macro Targets:
+Goal-Specific Notes:
+"""
+
+        response = model.generate_content(prompt)
+        text = response.text if hasattr(response, "text") else "No meal plan generated."
+
+        return jsonify({"meal_plan": text}), 200
+
+    except Exception as e:
+        print("Error:", e)
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/test_models")
+def test_models():
+    models = genai.list_models()
+    return jsonify([m.name for m in models])
 
 if __name__ == "__main__":
     app.run(debug=True)

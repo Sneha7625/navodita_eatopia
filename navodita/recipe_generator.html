@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Recipe Generator - Eatopia</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Base / variables (match about.html style) */
+    html, body { height: 100%; margin: 0; }
+    :root{
+      --bg-color: #f7f7f7;
+      --text-color: #222;
+      --card-color: #fff;
+      --header-bg: rgba(255,255,255,0.95);
+      --footer-bg: #f8f9fc;
+      --accent: #236e5f;
+      --overlay-opacity: 0.25;
+      --shadow: rgba(0,0,0,0.12);
+      --error-color: #d93025;
+      --success-color: #22a55a;
+      --muted: #6b7280;
+    }
+
+    body.dark-mode {
+      --bg-color: #121212;
+      --text-color: #f5f5f5;
+      --card-color: #1e1e1e;
+      --header-bg: rgba(30,30,30,0.95);
+      --footer-bg: #1a1a1a;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color .4s ease, color .4s ease;
+    }
+
+    /* Background image */
+    .background {
+      position: fixed; inset: 0; z-index: -2;
+      background-image: url("recipe_gen.jpg");
+      background-size: cover;
+      background-repeat: repeat-x;
+      background-position: center;
+    }
+    .background::after{
+      content:""; position:absolute; inset:0;
+      background: rgba(0,0,0,var(--overlay-opacity));
+      backdrop-filter: blur(1px); transition:.4s;
+      z-index: -1;
+    }
+    body.dark-mode .background::after{
+      background-color: rgba(0,0,0,0.6);
+      background-blend-mode: darken;
+      opacity: 0.5;
+    }
+
+    /* Header */
+    header {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:10px 50px; background-color: var(--header-bg);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1); position:sticky; top:0; z-index:1000;
+      backdrop-filter: blur(5px);
+    }
+    header h1 { margin:0; font-size:1.8rem; color:var(--text-color) }
+    nav { display:flex; gap:12px; align-items:center; }
+    nav a { color:var(--text-color); text-decoration:none; font-weight:600; padding:6px 8px; transition:color .25s; }
+    nav a:hover { color: var(--accent); }
+    nav a.active { color:var(--accent); font-weight:700; position:relative; }
+    nav a.active::after { content:""; position:absolute; left:50%; transform:translateX(-50%); bottom:-6px; width:50%; height:5px; background:var(--accent); border-radius:0 0 10px 10px; }
+
+    main { padding:80px 0; max-width:980px; margin:0 auto; position:relative; z-index:1; }
+
+    .panel { background-color: var(--card-color); border-radius:16px; padding:18px; margin:0 auto; max-width:920px; box-shadow: 0 8px 20px rgba(0,0,0,0.12); transition:background-color .4s ease, color .4s ease; }
+
+    h2 { text-align:center; margin:6px 0; color:var(--text-color) }
+    .lead { text-align:center; color:var(--muted); margin-bottom:12px; }
+
+    /* Form */
+    .form-card { background-color: var(--card-color); padding:26px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.08); }
+    .form-row { position:relative; margin-bottom:6px; } /* wrapper for label+field+checkmark+error */
+
+    .form-card label { display:block; font-weight:700; margin-top:12px; color:var(--text-color); }
+
+    /* Inputs unified */
+    .form-card input,
+    .form-card select,
+    .form-card textarea {
+      width:100%; box-sizing:border-box; padding:12px 14px; margin-top:8px; margin-bottom:6px;
+      border-radius:10px; border:1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.98); font-size:1rem; color:var(--text-color);
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .form-card input { height:44px; }
+    .form-card select { height:44px; }
+    .form-card textarea { min-height:110px; resize:vertical; padding-top:12px; padding-bottom:12px; }
+
+    .form-card input:focus,
+    .form-card select:focus,
+    .form-card textarea:focus {
+      border-color: var(--accent); box-shadow: 0 6px 16px rgba(35,110,95,0.06); outline:none;
+    }
+
+    /* Radio group */
+    .radio-group { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 6px 0; }
+    .radio-option {
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:8px;
+      background: rgba(255,255,255,0.95); border:1px solid rgba(0,0,0,0.08);
+      cursor:pointer; font-size:0.95rem; color:var(--text-color);
+    }
+    .radio-option input[type="radio"] { width:14px; height:14px; margin:0; accent-color:var(--accent); cursor:pointer; }
+    .radio-option:hover { box-shadow:0 6px 14px rgba(0,0,0,0.06); transform:translateY(-2px); }
+
+    /* checkmark (success) shown outside the input, right-aligned near label) */
+    .checkmark {
+      position:absolute;
+      right:12px;
+      top:12px;
+      font-size:18px;
+      color:var(--success-color);
+      display:none; /* shown when valid */
+      pointer-events:none;
+    }
+
+    /* small error message under field */
+    .error-msg {
+      color: var(--error-color);
+      font-size:0.9rem;
+      margin-top:6px;
+      display:none;
+    }
+
+    /* valid/invalid visual states */
+    .is-invalid input,
+    .is-invalid select,
+    .is-invalid textarea,
+    .is-invalid .radio-group {
+      border-radius:10px;
+    }
+    .invalid-border {
+      border: 2px solid var(--error-color) !important;
+    }
+    .valid-border {
+      border: 2px solid var(--success-color) !important;
+    }
+
+    /* For radio groups we add a red outline to the wrapper when invalid */
+    .radio-invalid {
+      box-shadow: 0 0 0 2px rgba(217,48,37,0.12);
+      border-radius:8px;
+    }
+    .radio-valid {
+      box-shadow: 0 0 0 2px rgba(34,165,90,0.08);
+      border-radius:8px;
+    }
+
+    /* Submit button */
+    .submit-row { margin-top:14px; display:flex; gap:12px; align-items:center; }
+    .submit-btn {
+      display:block; width:100%; padding:12px 14px; border-radius:10px; border:none;
+      background: var(--accent); color:#fff; font-weight:700; font-size:1.05rem; cursor:pointer;
+    }
+    .submit-btn[disabled] {
+      opacity: 0.5; cursor: not-allowed; transform:none;
+    }
+
+    /* Output & loader */
+    .output-card { display:none; margin-top:18px; padding:18px; border-radius:12px; background-color:var(--card-color); box-shadow:0 6px 18px rgba(0,0,0,0.08); color:var(--text-color); white-space:pre-wrap; min-height:90px; }
+    .loader { width:44px; height:44px; border:5px solid var(--accent); border-top-color:transparent; border-radius:50%; animation:spin 1s linear infinite; margin:16px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Dark-mode: inputs/cards/radio options */
+    body.dark-mode .panel,
+    body.dark-mode .form-card,
+    body.dark-mode .output-card { background-color: var(--card-color); color: var(--text-color); }
+    body.dark-mode .form-card input,
+    body.dark-mode .form-card select,
+    body.dark-mode .form-card textarea {
+      background-color: #1e1e1e; border: 1px solid rgba(255,255,255,0.06); color:var(--text-color);
+    }
+    body.dark-mode .radio-option { background-color: #1e1e1e; border: 1px solid rgba(255,255,255,0.06); color:var(--text-color); }
+
+    footer { background-color: var(--footer-bg); color: var(--text-color); text-align:center; padding:12px 0; margin-top:30px; }
+
+    /* Responsive */
+    @media (max-width:640px) {
+      header { padding:10px 18px; }
+      main { padding:40px 12px; }
+      .checkmark { right:8px; top:10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="background" aria-hidden="true"></div>
+
+  <header>
+    <div style="display:flex; align-items:center; gap:14px">
+      <h1>Eatopia</h1>
+    </div>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="recipe.html">Upload/View Recipe</a>
+      <a href="recipe-generator.html" class="active">AI Recipe Generator</a>
+      <a href="nutrition-mealplanner.html">Planner/Analyzer</a>
+      <a href="contact.html">Contact Us</a>
+
+      <a id="profile-link" href="profile.html" style="display:none;">Profile</a>
+      <a id="logout-link" href="#" style="display:none;" onclick="logout()">Logout</a>
+      <a id="login-link" href="login.html">Login</a>
+      <a id="signup-link" href="signup.html">Sign Up</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="panel">
+      <div class="form-card" role="region" aria-labelledby="form-title">
+        <h2 id="form-title">AI Recipe Generator</h2>
+        <p class="lead">Fill in the details below for a fully personalized recipe.</p>
+
+        <form id="generatorForm" autocomplete="on" novalidate>
+          <!-- Ingredients -->
+          <div class="form-row" id="row-ingredients">
+            <label for="ingredients">Ingredients You Have *</label>
+            <span class="checkmark" id="ck-ingredients" aria-hidden="true">✓</span>
+            <textarea id="ingredients" name="ingredients" placeholder="e.g., tomatoes, chicken, garlic" required></textarea>
+            <div class="error-msg" id="err-ingredients" role="alert"></div>
+          </div>
+
+          <!-- Dish type -->
+          <div class="form-row" id="row-dish_type">
+            <label for="dish_type">Type of Dish *</label>
+            <span class="checkmark" id="ck-dish_type" aria-hidden="true">✓</span>
+            <select id="dish_type" name="dish_type" required>
+              <option value="">Select</option>
+              <option>Breakfast</option><option>Lunch</option><option>Dinner</option>
+              <option>Snack</option><option>Dessert</option><option>Beverage</option>
+            </select>
+            <div class="error-msg" id="err-dish_type" role="alert"></div>
+          </div>
+
+          <!-- Cuisine -->
+          <div class="form-row" id="row-cuisine">
+            <label for="cuisine">Preferred Cuisine</label>
+            <span class="checkmark" id="ck-cuisine" aria-hidden="true">✓</span>
+            <select id="cuisine" name="cuisine">
+              <option value="">Any</option>
+              <option>Indian</option><option>Italian</option><option>Chinese</option>
+              <option>Mexican</option><option>Thai</option><option>American</option>
+              <option>Middle Eastern</option><option>Continental</option>
+            </select>
+            <div class="error-msg" id="err-cuisine"></div>
+          </div>
+
+          <!-- Diet -->
+          <div class="form-row" id="row-diet">
+            <label>Dietary Preference *</label>
+            <span class="checkmark" id="ck-diet" aria-hidden="true">✓</span>
+            <div class="radio-group" role="radiogroup" aria-label="Dietary Preference">
+              <label class="radio-option"><input type="radio" name="diet" value="Vegetarian" required>Vegetarian</label>
+              <label class="radio-option"><input type="radio" name="diet" value="Vegan">Vegan</label>
+              <label class="radio-option"><input type="radio" name="diet" value="Non-Vegetarian">Non-Veg</label>
+              <label class="radio-option"><input type="radio" name="diet" value="Eggitarian">Eggitarian</label>
+              <label class="radio-option"><input type="radio" name="diet" value="Gluten-Free">Gluten-Free</label>
+              <label class="radio-option"><input type="radio" name="diet" value="Keto">Keto</label>
+              <label class="radio-option"><input type="radio" name="diet" value="No Restriction">No Restriction</label>
+            </div>
+            <div class="error-msg" id="err-diet" role="alert"></div>
+          </div>
+
+          <!-- Servings -->
+          <div class="form-row" id="row-servings">
+            <label for="servings">Serving Size *</label>
+            <span class="checkmark" id="ck-servings" aria-hidden="true">✓</span>
+            <input id="servings" name="servings" type="number" min="1" max="10" required placeholder="e.g., 2">
+            <div class="error-msg" id="err-servings" role="alert"></div>
+          </div>
+
+          <!-- Time -->
+          <div class="form-row" id="row-time">
+            <label for="time">Maximum Cooking Time (minutes)</label>
+            <span class="checkmark" id="ck-time" aria-hidden="true">✓</span>
+            <input id="time" name="time" type="number" min="5" max="120" placeholder="e.g., 20">
+            <div class="error-msg" id="err-time"></div>
+          </div>
+
+          <!-- Spice -->
+          <div class="form-row" id="row-spice">
+            <label>Preferred Spice Level</label>
+            <span class="checkmark" id="ck-spice" aria-hidden="true">✓</span>
+            <div class="radio-group" role="radiogroup" aria-label="Spice Level">
+              <label class="radio-option"><input type="radio" name="spice" value="Mild">Mild</label>
+              <label class="radio-option"><input type="radio" name="spice" value="Medium">Medium</label>
+              <label class="radio-option"><input type="radio" name="spice" value="Spicy">Spicy</label>
+              <label class="radio-option"><input type="radio" name="spice" value="Extra Spicy">Extra Spicy</label>
+            </div>
+            <div class="error-msg" id="err-spice"></div>
+          </div>
+
+          <!-- Method -->
+          <div class="form-row" id="row-method">
+            <label for="method">Preferred Cooking Method</label>
+            <span class="checkmark" id="ck-method" aria-hidden="true">✓</span>
+            <select id="method" name="method">
+              <option value="">Any</option>
+              <option>Frying</option><option>Baking</option><option>Boiling</option>
+              <option>Grilling</option><option>Roasting</option><option>Steaming</option>
+            </select>
+            <div class="error-msg" id="err-method"></div>
+          </div>
+
+          <!-- Allergies -->
+          <div class="form-row" id="row-allergies">
+            <label for="allergies">Allergies or Items to Avoid</label>
+            <span class="checkmark" id="ck-allergies" aria-hidden="true">✓</span>
+            <input id="allergies" name="allergies" type="text" placeholder="e.g., peanuts, dairy">
+            <div class="error-msg" id="err-allergies"></div>
+          </div>
+
+          <!-- Nutrition -->
+          <div class="form-row" id="row-nutrition">
+            <label>Do you want nutrition info?</label>
+            <span class="checkmark" id="ck-nutrition" aria-hidden="true">✓</span>
+            <div class="radio-group" role="radiogroup" aria-label="Nutrition Info">
+              <label class="radio-option"><input type="radio" name="nutrition" value="Yes">Yes</label>
+              <label class="radio-option"><input type="radio" name="nutrition" value="No">No</label>
+            </div>
+            <div class="error-msg" id="err-nutrition"></div>
+          </div>
+
+          <!-- Instructions -->
+          <div class="form-row" id="row-instructions">
+            <label for="instructions">Special Instructions</label>
+            <span class="checkmark" id="ck-instructions" aria-hidden="true">✓</span>
+            <textarea id="instructions" name="instructions" placeholder="e.g., make it high-protein, kid-friendly…"></textarea>
+            <div class="error-msg" id="err-instructions"></div>
+          </div>
+
+          <div class="submit-row">
+            <button id="submitBtn" class="submit-btn" type="submit" disabled>Generate Recipe</button>
+          </div>
+
+          <div id="outputBox" class="output-card" role="status" aria-live="polite"></div>
+        </form>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Eatopia. All rights reserved. | <a href="#">Back to top</a></p>
+  </footer>
+
+<script>
+  // Apply saved theme (match about page behavior)
+  if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+
+  // Navbar login logic
+  document.addEventListener('DOMContentLoaded', () => {
+    const token = localStorage.getItem('token');
+    document.getElementById('profile-link').style.display = token ? 'inline-block' : 'none';
+    document.getElementById('logout-link').style.display = token ? 'inline-block' : 'none';
+    document.getElementById('login-link').style.display = token ? 'none' : 'inline-block';
+    document.getElementById('signup-link').style.display = token ? 'none' : 'inline-block';
+
+    // mark active nav link (best-effort)
+    const current = window.location.pathname.split('/').pop();
+    document.querySelectorAll('nav a').forEach(a => {
+      if (a.getAttribute('href') === current) a.classList.add('active');
+    });
+  });
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = 'login.html';
+  }
+
+  // Helpers
+  const $ = (id) => document.getElementById(id);
+  const getRadioValue = (name) => {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : "";
+  };
+
+  // Required fields configuration
+  const requiredFields = [
+    { id: 'ingredients', type: 'text', row: 'row-ingredients', err: 'err-ingredients', ck: 'ck-ingredients' },
+    { id: 'dish_type', type: 'select', row: 'row-dish_type', err: 'err-dish_type', ck: 'ck-dish_type' },
+    { name: 'diet', type: 'radio', row: 'row-diet', err: 'err-diet', ck: 'ck-diet' },
+    { id: 'servings', type: 'number', row: 'row-servings', err: 'err-servings', ck: 'ck-servings' }
+  ];
+
+  // Validate one field and update UI. Returns true if valid.
+  function validateField(field) {
+    // determine value depending on type
+    let valid = true;
+    let value = "";
+    if (field.type === 'radio') {
+      value = getRadioValue(field.name);
+      valid = value !== "";
+      // update radio group UI
+      const row = $(field.row);
+      const err = $(field.err);
+      const ck = $(field.ck);
+      if (valid) {
+        row.classList.remove('radio-invalid');
+        row.classList.add('radio-valid');
+        err.style.display = 'none';
+        ck.style.display = 'block';
+      } else {
+        row.classList.remove('radio-valid');
+        row.classList.add('radio-invalid');
+        err.textContent = 'Please select an option.';
+        err.style.display = 'block';
+        ck.style.display = 'none';
+      }
+    } else {
+      const el = $(field.id);
+      value = el.value.trim();
+      const row = $(field.row);
+      const err = $(field.err);
+      const ck = $(field.ck);
+
+      // basic checks
+      if (field.type === 'text' || field.type === 'select') {
+        valid = value !== "";
+      } else if (field.type === 'number') {
+        valid = value !== "" && !isNaN(value) && Number(value) >= Number(el.getAttribute('min') || -Infinity);
+      }
+
+      if (valid) {
+        // show success
+        el.classList.remove('invalid-border');
+        el.classList.add('valid-border');
+        err.style.display = 'none';
+        ck.style.display = 'block';
+      } else {
+        // show error
+        el.classList.remove('valid-border');
+        el.classList.add('invalid-border');
+        err.textContent = (field.type === 'number') ? 'Please enter a valid number.' : 'This field is required.';
+        err.style.display = 'block';
+        ck.style.display = 'none';
+      }
+    }
+
+    return valid;
+  }
+
+  // Validate all required fields; returns { ok: boolean, firstInvalidEl: Element|null }
+  function validateAll() {
+    let ok = true;
+    let firstInvalidEl = null;
+
+    requiredFields.forEach(f => {
+      const isValid = validateField(f);
+      if (!isValid) {
+        ok = false;
+        if (!firstInvalidEl) {
+          // choose focusable element
+          if (f.type === 'radio') {
+            // focus the first radio input
+            const radio = document.querySelector(`input[name="${f.name}"]`);
+            firstInvalidEl = radio || $(f.row);
+          } else {
+            firstInvalidEl = $(f.id);
+          }
+        }
+      }
+    });
+
+    // enable/disable submit button
+    $('submitBtn').disabled = !ok;
+    return { ok, firstInvalidEl };
+  }
+
+  // Wire up real-time validation
+  function attachRealtime() {
+    // text/select/number inputs
+    ['ingredients','dish_type','servings'].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', () => validateAll());
+      el.addEventListener('blur', () => validateAll());
+    });
+
+    // radio groups
+    ['diet'].forEach(name => {
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+        r.addEventListener('change', () => validateAll());
+      });
+    });
+  }
+
+  // initial attach
+  attachRealtime();
+  // run initial validation state (disable submit)
+  validateAll();
+
+  // Submission handler
+  document.getElementById('generatorForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const { ok, firstInvalidEl } = validateAll();
+    if (!ok) {
+      if (firstInvalidEl) {
+        firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalidEl.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    // Prepare UI for submit
+    const outputBox = $('outputBox');
+    outputBox.style.display = 'block';
+    outputBox.innerHTML = `<div class="loader" aria-hidden="true"></div><p style="text-align:center">Generating your recipe... Please wait.</p>`;
+
+    // payload: collect all 11 fields
+    const payload = {
+      ingredients: $('ingredients').value.trim(),
+      dish_type: $('dish_type').value,
+      cuisine: $('cuisine').value,
+      diet: getRadioValue('diet'),
+      servings: $('servings').value,
+      time: $('time').value,
+      spice: getRadioValue('spice'),
+      method: $('method').value,
+      allergies: $('allergies').value.trim(),
+      nutrition: getRadioValue('nutrition'),
+      instructions: $('instructions').value.trim()
+    };
+
+    try {
+      const res = await fetch('http://127.0.0.1:5000/generate_recipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        outputBox.textContent = `Server error: ${res.status} ${res.statusText}\n${txt}`;
+        return;
+      }
+
+      const data = await res.json();
+      outputBox.textContent = data.recipe || 'No recipe returned.';
+    } catch (err) {
+      console.error(err);
+      outputBox.textContent = 'Error: could not contact server.';
+    }
+  });
+</script>
+</body>
+</html>

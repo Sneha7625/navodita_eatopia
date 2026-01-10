@@ -394,6 +394,8 @@ body.dark-mode .rating-section {
           <a href="index.html">Home</a>
           <a href="about.html">About Us</a>
           <a href="recipe.html">Upload/view recipe</a>
+          <a href="recipe_generator.html">AI Recipe Generator</a>
+          <a href="nutrition-mealplanner.html">Planner/Analyzer</a>
           <a href="contact.html">Contact Us</a>
           <a id="profile-link" href="profile.html" style="display: none;">Profile</a>
           <a id="logout-link" href="#" style="display: none;" onclick="logout()">Logout</a>
@@ -437,17 +439,7 @@ body.dark-mode .rating-section {
             <p><strong>Category:</strong> Non-Veg</p>
             <p>Rich and creamy North Indian curry simmered in a spiced tomato-butter sauce...</p>
             <button class="read-more-btn" onclick="openModal('modal1')">Read More</button>
-            <div class="rating-section">
-              <h3>Rate this Recipe</h3>
-              <div class="stars" id="starRating">
-                <span data-value="1">&#9733;</span>
-                <span data-value="2">&#9733;</span>
-                <span data-value="3">&#9733;</span>
-                <span data-value="4">&#9733;</span>
-                <span data-value="5">&#9733;</span>
-              </div>
-              <p id="avgRating">Average Rating: --</p>
-            </div>
+            
             
             
             
@@ -462,17 +454,6 @@ body.dark-mode .rating-section {
             <p><strong>Category:</strong> Non-Veg</p>
             <p>Classic Roman pasta dish made creamy with eggs, pecorino, pancetta, and pepper...</p>
             <button class="read-more-btn" onclick="openModal('modal2')">Read More</button>
-            <div class="rating-section">
-              <h3>Rate this Recipe</h3>
-              <div class="stars" id="starRating">
-                <span data-value="1">&#9733;</span>
-                <span data-value="2">&#9733;</span>
-                <span data-value="3">&#9733;</span>
-                <span data-value="4">&#9733;</span>
-                <span data-value="5">&#9733;</span>
-              </div>
-              <p id="avgRating">Average Rating: --</p>
-            </div>
             
           </div>
       
@@ -485,17 +466,7 @@ body.dark-mode .rating-section {
             <p><strong>Category:</strong> Veg</p>
             <p>Fiery stir-fried noodles with bold Schezwan flavors and crunchy vegetables...</p>
             <button class="read-more-btn" onclick="openModal('modal3')">Read More</button>
-            <div class="rating-section">
-              <h3>Rate this Recipe</h3>
-              <div class="stars" id="starRating">
-                <span data-value="1">&#9733;</span>
-                <span data-value="2">&#9733;</span>
-                <span data-value="3">&#9733;</span>
-                <span data-value="4">&#9733;</span>
-                <span data-value="5">&#9733;</span>
-              </div>
-              <p id="avgRating">Average Rating: --</p>
-            </div>
+            
             
           </div>
           <!-- Existing 3 hardcoded recipes above -->
@@ -734,14 +705,6 @@ recipes.forEach((r, i) => {
     <p><strong>Category:</strong> ${r.category}</p>
     <p>${(r.instructions || "").slice(0, 80)}...</p>
     <button class="read-more-btn" onclick="openModal('${modalId}')">Read More</button>
-
-    <div class="rating-section">
-      <h3>Rate this Recipe</h3>
-      <div class="stars" data-recipe-id="${r._id}">
-        ${[1,2,3,4,5].map(n => `<span data-value="${n}">&#9733;</span>`).join("")}
-      </div>
-      <p class="avgRating">Average Rating: ${r.avg_rating || "--"} ★ (${r.num_ratings || 0})</p>
-    </div>
   `;
 
   container.appendChild(card);
@@ -768,7 +731,7 @@ recipes.forEach((r, i) => {
   document.body.appendChild(modal);
 });
 
-// ⭐ Handle star click rating logic
+/*// ⭐ Handle star click rating logic
 document.querySelectorAll(".stars span").forEach(star => {
   star.addEventListener("click", async () => {
     const rating = parseInt(star.dataset.value);
@@ -807,7 +770,7 @@ document.querySelectorAll(".stars span").forEach(star => {
     }
   });
 });
-
+*/
 
 } catch (err) {
 console.error("Error loading recipes:", err);

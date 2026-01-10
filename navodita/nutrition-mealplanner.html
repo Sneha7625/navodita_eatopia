@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nutrition Analyzer & Meal Planner - Eatopia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Core variables (matching your site / about page) */
+    :root{
+        --bg-color: transparent;
+
+      --text-color:#222;
+      --card-color:#fff;
+      --header-bg:rgba(255,255,255,0.95);
+      --footer-bg:#f8f9fc;
+      --accent:#236e5f;
+      --overlay-opacity:0.25;
+      --shadow:rgba(0,0,0,0.12);
+      --error:#d93025;
+      --success:#22a55a;
+      --muted:#6b7280;
+    }
+    body.dark-mode{
+      --bg-color:#121212;
+      --text-color:#f5f5f5;
+      --card-color:#1e1e1e;
+      --header-bg:rgba(30,30,30,0.95);
+      --footer-bg:#1a1a1a;
+    }
+
+    html,body{
+        height:100%;
+        margin:0;
+        font-family:'Roboto',sans-serif;
+        color:var(--text-color);
+        background:var(--bg-color);
+        transition:background .3s,color .3s
+    }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color .4s ease, color .4s ease;
+    }
+
+    /* Background image */
+    .background {
+      position: fixed; inset: 0; z-index: -2;
+      background-image: url("recipe_gen.jpg");
+      background-size: cover;
+      background-repeat: repeat-x;
+      background-position: center;
+    }
+    .background::after{
+      content:""; position:absolute; inset:0;
+      background: rgba(0,0,0,var(--overlay-opacity));
+      backdrop-filter: blur(1px); transition:.4s;
+      z-index: -1;
+    }
+    body.dark-mode .background::after{
+      background-color: rgba(0,0,0,0.6);
+      background-blend-mode: darken;
+      opacity: 0.5;
+    }
+
+    /* Header */
+    header{display:flex;justify-content:space-between;align-items:center;padding:10px 40px;background:var(--header-bg);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,0.08);position:sticky;top:0;z-index:1000}
+    header h1{margin:0;font-size:1.6rem;color:var(--text-color)}
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{color:var(--text-color);text-decoration:none;font-weight:600;padding:6px 8px}
+    nav a:hover{color:var(--accent)}
+    nav a.active{color:var(--accent);font-weight:700;position:relative}
+    nav a.active::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;width:50%;height:5px;background:var(--accent);border-radius:0 0 8px 8px}
+
+    /* Main container */
+    main{max-width:980px;margin:60px auto;padding:20px;position:relative;z-index:1}
+    .panel{background:var(--card-color);border-radius:14px;padding:18px;box-shadow:0 8px 20px rgba(0,0,0,0.12)}
+
+    /* Title */
+    h2{text-align:center;margin:6px 0;color:var(--text-color)}
+    .lead{text-align:center;color:var(--muted);margin-bottom:12px}
+
+    /* Mode toggle (Option A) */
+    .toggle-row{display:flex;gap:8px;justify-content:center;margin:12px 0}
+    .mode-btn{padding:10px 18px;border-radius:999px;border:1px solid rgba(0,0,0,0.06);background:rgba(255,255,255,0.95);cursor:pointer;font-weight:700;color:var(--text-color)}
+    .mode-btn.active{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(35,110,95,0.08)}
+    body.dark-mode .mode-btn{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04)}
+    body.dark-mode .mode-btn.active{background:var(--accent);color:#fff}
+
+    /* Form layout */
+    .form-card{background:var(--card-color);padding:22px;border-radius:12px;margin-top:6px}
+    .form-row{position:relative;margin-bottom:6px}
+    label{display:block;font-weight:700;margin-top:12px;color:var(--text-color)}
+    input,select,textarea{width:100%;box-sizing:border-box;padding:12px 14px;margin-top:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.12);background:rgba(255,255,255,0.98);color:var(--text-color);font-size:1rem}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 6px 16px rgba(35,110,95,0.06)}
+    textarea{min-height:90px;resize:vertical;padding-top:12px;padding-bottom:12px}
+    body.dark-mode input,body.dark-mode select,body.dark-mode textarea{background:#1e1e1e;border:1px solid rgba(255,255,255,0.06);color:var(--text-color)}
+
+    /* radio group */
+    .radio-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .radio-option{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.95);border:1px solid rgba(0,0,0,0.08);cursor:pointer}
+    .radio-option input{width:14px;height:14px;margin:0;accent-color:var(--accent)}
+    body.dark-mode .radio-option{background:#1e1e1e;border:1px solid rgba(255,255,255,0.06)}
+
+    /* checkmark outside input (right-aligned near label) */
+    .checkmark{position:absolute;right:12px;top:12px;font-size:18px;color:var(--success);display:none;pointer-events:none}
+    @media (max-width:640px){ .checkmark{right:8px;top:10px} }
+
+    /* error message */
+    .error-msg{color:var(--error);font-size:0.92rem;margin-top:6px;display:none}
+
+    /* invalid/valid borders */
+    .invalid-border{border:2px solid var(--error) !important}
+    .valid-border{border:2px solid var(--success) !important}
+
+    /* special compact row for inline small fields */
+    .small-row{display:flex;gap:10px;align-items:center}
+    .small-row input{flex:1}
+
+    /* submit */
+    .submit-row{margin-top:14px}
+    .submit-btn{width:100%;padding:12px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:700;font-size:1.03rem;cursor:pointer}
+    .submit-btn[disabled]{opacity:0.5;cursor:not-allowed}
+
+    /* output box */
+    .output-card{display:none;margin-top:16px;padding:14px;border-radius:10px;background:var(--card-color);box-shadow:0 6px 18px rgba(0,0,0,0.08);color:var(--text-color);white-space:pre-wrap;min-height:80px}
+
+    /* footer */
+    footer{margin-top:18px;padding:12px 0;text-align:center;background:var(--footer-bg);color:var(--text-color);border-radius:6px}
+
+    @media (max-width:640px){
+      header{padding:10px 12px}
+      main{margin:20px 12px}
+      .mode-btn{padding:8px 12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="background" ></div>
+
+  <header>
+    <h1>Eatopia</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="recipe.html">Upload/View Recipe</a>
+      <a href="recipe_generator.html">AI Recipe Generator</a>
+      <a href="nutrition-mealplanner.html">Planner/Analyzer</a>
+      <a href="contact.html">Contact Us</a>
+      <a id="profile-link" href="profile.html" style="display:none">Profile</a>
+      <a id="logout-link" href="#" style="display:none" onclick="logout()">Logout</a>
+      <a id="login-link" href="login.html">Login</a>
+      <a id="signup-link" href="signup.html">Sign Up</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h2>Nutrition Analyzer & Meal Planner</h2>
+      <p class="lead">Choose a tool and enter the details. Works for everyday users and gym/athlete needs.</p>
+
+      <div class="toggle-row" role="tablist" aria-label="Choose feature">
+        <button class="mode-btn active" id="mode-analyze">Nutrition Analyzer</button>
+        <button class="mode-btn" id="mode-plan">Meal Planner</button>
+      </div>
+
+      <div class="form-card" role="region" aria-labelledby="form-title">
+        <form id="unifiedForm" autocomplete="on" novalidate>
+          <input type="hidden" id="activeMode" value="analyzer">
+
+          <!-- NUTRITION ANALYZER fields -->
+          <div id="analyzerFields">
+            <div class="form-row" id="row-na-name">
+              <label for="na_name">Dish / Recipe Name *</label>
+              <span class="checkmark" id="ck-na_name">✓</span>
+              <input id="na_name" name="na_name" type="text" placeholder="e.g., Chicken & Veg Stir-fry" required>
+              <div class="error-msg" id="err-na_name"></div>
+            </div>
+
+            <div class="form-row" id="row-na-ingredients">
+              <label for="na_ingredients">Ingredients (one line per ingredient) *</label>
+              <span class="checkmark" id="ck-na_ingredients">✓</span>
+              <textarea id="na_ingredients" name="na_ingredients" placeholder="e.g., 200g chicken breast, 1 tbsp olive oil, 100g broccoli" required></textarea>
+              <div class="error-msg" id="err-na_ingredients"></div>
+            </div>
+
+            <div class="form-row small-row" id="row-na-serving">
+              <div style="flex:1">
+                <label for="na_serving">Serving Size (e.g., 1 plate) *</label>
+                <span class="checkmark" id="ck-na_serving">✓</span>
+                <input id="na_serving" name="na_serving" type="text" placeholder="e.g., 1 serving" required>
+                <div class="error-msg" id="err-na_serving"></div>
+              </div>
+              <div style="width:140px">
+                <label for="na_servings_num">Servings *</label>
+                <span class="checkmark" id="ck-na_servings_num">✓</span>
+                <input id="na_servings_num" name="na_servings_num" type="number" min="1" placeholder="e.g., 2" required>
+                <div class="error-msg" id="err-na_servings_num"></div>
+              </div>
+            </div>
+
+            <div class="form-row" id="row-na-method">
+              <label for="na_method">Cooking Method</label>
+              <select id="na_method" name="na_method">
+                <option value="">Any</option>
+                <option>Boiling</option><option>Steaming</option><option>Frying</option><option>Baking</option><option>Grilling</option>
+              </select>
+              <div class="error-msg" id="err-na_method"></div>
+            </div>
+
+            <div class="form-row" id="row-na-diet">
+              <label for="na_diet">Diet Type</label>
+              <select id="na_diet" name="na_diet">
+                <option value="">Any</option>
+                <option>High-Protein</option><option>Vegetarian</option><option>Vegan</option><option>Keto</option><option>Balanced</option>
+              </select>
+              <div class="error-msg" id="err-na_diet"></div>
+            </div>
+
+            <div class="form-row" id="row-na-goal">
+              <label for="na_goal">Fitness Goal (optional)</label>
+              <select id="na_goal" name="na_goal">
+                <option value="">None</option>
+                <option>Muscle Gain</option><option>Fat Loss</option><option>Maintenance</option><option>Endurance</option>
+              </select>
+            </div>
+
+            <div class="form-row" id="row-na-nutri">
+              <label>Return Nutrition Details?</label>
+              <div class="radio-group" aria-label="Nutrition info">
+                <label class="radio-option"><input type="radio" name="na_nutrition" value="Yes">Yes</label>
+                <label class="radio-option"><input type="radio" name="na_nutrition" value="No" checked>No</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- MEAL PLANNER fields -->
+          <div id="plannerFields" style="display:none">
+            <div class="form-row" id="row-mp-diet">
+              <label for="mp_diet">Diet Type *</label>
+              <span class="checkmark" id="ck-mp_diet">✓</span>
+              <select id="mp_diet" name="mp_diet" required>
+                <option value="">Select</option>
+                <option>High-Protein</option><option>Vegetarian</option><option>Vegan</option><option>Keto</option><option>Balanced</option>
+              </select>
+              <div class="error-msg" id="err-mp_diet"></div>
+            </div>
+
+            <div class="form-row small-row" id="row-mp-age-gender">
+              <div style="flex:1">
+                <label for="mp_age">Age *</label>
+                <span class="checkmark" id="ck-mp_age">✓</span>
+                <input id="mp_age" name="mp_age" type="number" min="10" max="100" placeholder="e.g., 28" required>
+                <div class="error-msg" id="err-mp_age"></div>
+              </div>
+              <div style="width:160px">
+                <label for="mp_gender">Gender</label>
+                <select id="mp_gender" name="mp_gender">
+                  <option value="">Prefer not to say</option>
+                  <option>Male</option><option>Female</option><option>Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row" id="row-mp-goal">
+              <label for="mp_goal">Fitness Goal *</label>
+              <span class="checkmark" id="ck-mp_goal">✓</span>
+              <select id="mp_goal" name="mp_goal" required>
+                <option value="">Select</option>
+                <option>Muscle Gain</option><option>Fat Loss</option><option>Maintenance</option><option>Endurance</option>
+              </select>
+              <div class="error-msg" id="err-mp_goal"></div>
+            </div>
+
+            <div class="form-row small-row" id="row-mp-activity-meals">
+              <div style="flex:1">
+                <label for="mp_activity">Activity Level *</label>
+                <span class="checkmark" id="ck-mp_activity">✓</span>
+                <select id="mp_activity" name="mp_activity" required>
+                  <option value="">Select</option>
+                  <option>Sedentary</option><option>Lightly Active</option><option>Moderately Active</option><option>Very Active</option><option>Athlete</option>
+                </select>
+                <div class="error-msg" id="err-mp_activity"></div>
+              </div>
+              <div style="width:160px">
+                <label for="mp_meals">Meals per day</label>
+                <select id="mp_meals" name="mp_meals">
+                  <option>3</option><option>4</option><option>5</option><option>6</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row" id="row-mp-cuisine">
+              <label for="mp_cuisine">Cuisine Preference</label>
+              <select id="mp_cuisine" name="mp_cuisine">
+                <option value="">No preference</option>
+                <option>Indian</option><option>Italian</option><option>Continental</option><option>Thai</option><option>Mixed</option>
+              </select>
+            </div>
+
+            <div class="form-row" id="row-mp-allergy">
+              <label for="mp_allergy">Allergies / Items to avoid</label>
+              <input id="mp_allergy" name="mp_allergy" type="text" placeholder="e.g., peanuts, dairy">
+            </div>
+
+            <div class="form-row" id="row-mp-supp">
+              <label>Include Supplement Suggestions?</label>
+              <div class="radio-group" aria-label="Supplements">
+                <label class="radio-option"><input type="radio" name="mp_supp" value="Yes">Yes</label>
+                <label class="radio-option"><input type="radio" name="mp_supp" value="No" checked>No</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="submit-row">
+            <button id="submitBtn" class="submit-btn" type="submit" disabled>Run</button>
+          </div>
+
+          <div id="outputBox" class="output-card" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2025 Eatopia. All rights reserved.</footer>
+
+  <script>
+    // theme restore
+    if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+
+    // navbar
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      document.getElementById('profile-link').style.display = token ? 'inline-block' : 'none';
+      document.getElementById('logout-link').style.display = token ? 'inline-block' : 'none';
+      document.getElementById('login-link').style.display = token ? 'none' : 'inline-block';
+      document.getElementById('signup-link').style.display = token ? 'none' : 'inline-block';
+    });
+
+    function logout(){ localStorage.clear(); window.location.href='login.html' }
+
+    // Mode toggle
+    const btnAnalyze = document.getElementById('mode-analyze');
+    const btnPlan = document.getElementById('mode-plan');
+    const analyzerFields = document.getElementById('analyzerFields');
+    const plannerFields = document.getElementById('plannerFields');
+    const activeModeInput = document.getElementById('activeMode');
+    const submitBtn = document.getElementById('submitBtn');
+    const outputBox = document.getElementById('outputBox');
+
+    function setMode(mode){
+      activeModeInput.value = mode;
+      if(mode === 'analyzer'){
+        btnAnalyze.classList.add('active'); btnPlan.classList.remove('active');
+        analyzerFields.style.display = ''; plannerFields.style.display = 'none';
+      } else {
+        btnPlan.classList.add('active'); btnAnalyze.classList.remove('active');
+        plannerFields.style.display = ''; analyzerFields.style.display = 'none';
+      }
+      validateAll(); // revalidate fields for active mode
+    }
+
+    btnAnalyze.addEventListener('click', () => setMode('analyzer'));
+    btnPlan.addEventListener('click', () => setMode('planner'));
+
+    // Helper selectors
+    const $ = id => document.getElementById(id);
+    const radioValue = name => {
+      const r = document.querySelector(`input[name="${name}"]:checked`);
+      return r ? r.value : '';
+    };
+
+    // Required configuration per mode
+    const requiredAnalyzer = [
+      {id:'na_name', type:'text', row:'row-na-name', err:'err-na_name', ck:'ck-na_name'},
+      {id:'na_ingredients', type:'text', row:'row-na-ingredients', err:'err-na_ingredients', ck:'ck-na_ingredients'},
+      {id:'na_serving', type:'text', row:'row-na-serving', err:'err-na_serving', ck:'ck-na_serving'},
+      {id:'na_servings_num', type:'number', row:'row-na-servings_num', err:'err-na_servings_num', ck:'ck-na_servings_num'}
+    ];
+
+    const requiredPlanner = [
+      {id:'mp_diet', type:'select', row:'row-mp-diet', err:'err-mp_diet', ck:'ck-mp_diet'},
+      {id:'mp_age', type:'number', row:'row-mp-age', err:'err-mp_age', ck:'ck-mp_age'},
+      {id:'mp_goal', type:'select', row:'row-mp-goal', err:'err-mp_goal', ck:'ck-mp_goal'},
+      {id:'mp_activity', type:'select', row:'row-mp-activity', err:'err-mp_activity', ck:'ck-mp_activity'}
+    ];
+
+    // Generic validate single field
+    function validateField(f){
+      let ok = true;
+      if(f.type === 'radio'){
+        const val = radioValue(f.name);
+        ok = val !== '';
+        const row = $(f.row); const err = $(f.err); const ck = $(f.ck);
+        if(ok){ row.classList.remove('radio-invalid'); row.classList.add('radio-valid'); err.style.display='none'; ck.style.display='block' }
+        else { row.classList.remove('radio-valid'); row.classList.add('radio-invalid'); err.textContent='Please select an option.'; err.style.display='block'; ck.style.display='none' }
+      } else {
+        const el = $(f.id); const val = (el.value || '').toString().trim(); const err = $(f.err); const ck = $(f.ck);
+        if(f.type === 'text' || f.type === 'select'){
+          ok = val !== '';
+        } else if(f.type === 'number'){
+          ok = val !== '' && !isNaN(val) && Number(val) >= Number(el.getAttribute('min') || -Infinity);
+        }
+        if(ok){ el.classList.remove('invalid-border'); el.classList.add('valid-border'); err.style.display='none'; ck.style.display='block' }
+        else { el.classList.remove('valid-border'); el.classList.add('invalid-border'); err.textContent = (f.type==='number')? 'Enter a valid number.' : 'This field is required.'; err.style.display='block'; ck.style.display='none' }
+      }
+      return ok;
+    }
+
+    // Validate list and enable/disable submit
+    function validateAll(){
+      let ok = true;
+      const mode = activeModeInput.value;
+      const list = (mode === 'analyzer') ? requiredAnalyzer : requiredPlanner;
+      list.forEach(f => { const v = validateField(f); if(!v) ok = false; });
+      submitBtn.disabled = !ok;
+      return ok;
+    }
+
+    // Wire up realtime validation for relevant inputs
+    function attachListeners(){
+      // analyzer fields
+      ['na_name','na_ingredients','na_serving','na_servings_num','na_method','na_diet'].forEach(id => {
+        const el = $(id);
+        if(!el) return;
+        el.addEventListener('input', () => validateAll());
+        el.addEventListener('blur', () => validateAll());
+      });
+
+      // planner fields
+      ['mp_diet','mp_age','mp_goal','mp_activity'].forEach(id => {
+        const el = $(id);
+        if(!el) return;
+        el.addEventListener('input', () => validateAll());
+        el.addEventListener('change', () => validateAll());
+      });
+
+      // radio groups
+      ['na_nutrition','mp_supp'].forEach(name => {
+        document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.addEventListener('change', () => validateAll()));
+      });
+      // spice/diet radio groups can be handled similarly if added
+    }
+
+    attachListeners();
+    // initial run
+    validateAll();
+
+    // Build payloads and submit
+    document.getElementById('unifiedForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  outputBox.style.display = 'block';
+  outputBox.innerHTML = `
+    <div style="text-align:center">
+      <p style="margin-top:10px;color:var(--muted)">Working... please wait</p>
+    </div>
+  `;
+
+  if (!validateAll()) {
+    outputBox.innerHTML = 'Please correct the highlighted fields.';
+    return;
+  }
+
+  const mode = activeModeInput.value;
+
+  try {
+    if (mode === 'analyzer') {
+      const payload = {
+        dish_name: $('na_name').value.trim(),
+        ingredients: $('na_ingredients').value.trim(),
+        serving_desc: $('na_serving').value.trim(),
+        servings: $('na_servings_num').value,
+        cooking_method: $('na_method').value,
+        diet_type: $('na_diet').value,
+        fitness_goal: $('na_goal').value,
+        include_nutrition: radioValue('na_nutrition') || 'No'
+      };
+
+      const res = await fetch('http://127.0.0.1:5000/analyze_nutrition', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        outputBox.textContent = `Server error: ${res.status}`;
+        return;
+      }
+
+      const data = await res.json();
+      outputBox.innerHTML = formatAIResponse(data.analysis);
+
+    } else {
+      const payload = {
+        diet_type: $('mp_diet').value,
+        age: $('mp_age').value,
+        gender: $('mp_gender').value,
+        fitness_goal: $('mp_goal').value,
+        activity_level: $('mp_activity').value,
+        meals_per_day: $('mp_meals').value,
+        cuisine: $('mp_cuisine').value,
+        allergies: $('mp_allergy').value.trim(),
+        include_supplements: radioValue('mp_supp') || 'No'
+      };
+
+      const res = await fetch('http://127.0.0.1:5000/generate_meal_plan', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        outputBox.textContent = `Server error: ${res.status}`;
+        return;
+      }
+
+      const data = await res.json();
+      outputBox.innerHTML = formatAIResponse(data.meal_plan);
+    }
+
+  } catch (err) {
+    console.error(err);
+    outputBox.textContent = 'Error: could not contact server.';
+  }
+});
+
+    // Optional: small UX helpers
+    // scroll to first invalid
+    const observer = new MutationObserver(() => {
+      // find first invalid visible field
+      const inv = document.querySelector('.invalid-border');
+      if(inv) inv.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+    observer.observe(document.body, {subtree:true,attributes:true,attributeFilter:['class']});
+    function formatAIResponse(text) {
+    if (!text) return "";
+    return text
+        .replace(/\n/g, "<br>")                 // convert newlines to <br>
+        .replace(/([A-Za-z ]+):/g, "<strong>$1:</strong>"); // bold section headers
+}
+
+  </script>
+</body>
+</html>
